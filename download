@@ -1,6 +1,0 @@
-mitdb/
-*.npz
-salidas_v*/
-*.zip
-.ipynb_checkpoints/
-__pycache__/
