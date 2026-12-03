@@ -20,18 +20,22 @@ Código y resultados del artículo del **Grupo 6** del curso *Aprendizaje de Má
 | CNN 1D + R-R | 89,83 ± 1,22 | 63,64 ± 2,01 | 51,78 ± 1,50 | 195 396 |
 | **Propuesta** | **90,71 ± 0,90** | 49,55 ± 1,18 | 44,40 ± 1,65 | **21 328** |
 
-El codificador cuantizado a INT8 ocupa **37,3 kB** (la CNN, 203,0 kB) sin pérdida de desempeño. Los detalles completos están en `resultados/`.
+El codificador cuantizado a INT8 ocupa **37,3 kB** (la CNN, 203,0 kB) sin pérdida de desempeño. Los detalles completos están en `resumen_para_articulo.json` y en los archivos CSV.
 
 ## Contenido
-```
-notebooks/autoencoder_arritmias_v6.ipynb   Cuaderno completo (Google Colab)
-resultados/resumen_para_articulo.json      Todas las métricas reportadas en el artículo
-resultados/tablas/*.csv                     Registros de observación, validación cruzada y Wilcoxon
-resultados/figuras/*.png                    Figuras del artículo
-```
+| Archivo | Descripción |
+|---|---|
+| `autoencoder_arritmias_v6.ipynb` | Cuaderno completo del experimento (Google Colab) |
+| `resumen_para_articulo.json` | Todas las métricas reportadas en el artículo |
+| `registro_observacion_*.csv` | Registro de observación de los datos (semana 9) |
+| `registro_cv_ae.csv`, `registro_cv_pca.csv` | Validación cruzada sobre DS1 |
+| `tabla_calibracion_cv.csv`, `tabla_k_vs_wRR_cv.csv` | Selección de la calibración, *k* y *w* |
+| `registro_wilcoxon.csv` | Pruebas de Wilcoxon por registro |
+| `fig*.png` | Figuras del artículo |
+| `requirements.txt` | Librerías necesarias |
 
 ## Cómo reproducir
-1. Abrir `notebooks/autoencoder_arritmias_v6.ipynb` en [Google Colab](https://colab.research.google.com/).
+1. Abrir `autoencoder_arritmias_v6.ipynb` en [Google Colab](https://colab.research.google.com/).
 2. **Entorno de ejecución → Cambiar tipo de entorno → GPU T4**.
 3. **Entorno de ejecución → Ejecutar todo** (modo `final`, unos 70–100 min). El cuaderno descarga la base desde PhysioNet.
 4. Al final se imprime el bloque `RESUMEN` y se descarga `salidas_v6.zip`.
