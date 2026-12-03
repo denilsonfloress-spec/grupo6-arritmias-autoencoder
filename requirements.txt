@@ -1,0 +1,8 @@
+wfdb
+tensorflow>=2.15
+scikit-learn
+scipy
+numpy
+pandas
+matplotlib
+psutil
