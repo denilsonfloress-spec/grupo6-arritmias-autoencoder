@@ -1,50 +1,75 @@
-# Autoencoder convolucional con agrupamiento no supervisado y calibración clínica para el diagnóstico inter-paciente de arritmias en dispositivos portátiles
+# Diagnóstico inter-paciente de arritmias en 37 kB
 
-Código y resultados del artículo del **Grupo 6** del curso *Aprendizaje de Máquina y Minería de Datos (CIB12)*, Universidad Nacional de Ingeniería (Lima, Perú).
+**Un enfoque de IA verde con autoencoder convolucional, agrupamiento no supervisado y calibración clínica para dispositivos portátiles**
 
-## Resumen del método
-1. **Datos:** MIT-BIH Arrhythmia Database (PhysioNet), derivación MLII, 44 registros sin marcapasos, clases AAMI N, S, V y F.
-2. **Partición inter-paciente:** DS1 (22 pacientes, entrenamiento) y DS2 (22 pacientes, prueba), según de Chazal *et al.* (2004).
-3. **Representación sin etiquetas:** autoencoder convolucional 1D (latente de 32 dimensiones), entrenado 3 veces con semillas distintas.
-4. **Rasgos de ritmo:** 4 rasgos R-R normalizados por paciente, con una variante **causal** (media móvil exponencial) para tiempo real.
-5. **Agrupamiento:** k-means sobre [latente ; w · R-R].
-6. **Calibración clínica:** asignación de grupos a clases AAMI con las etiquetas de DS1 (reglas o calibrador logístico), elegida por validación cruzada de 5 particiones por registro en DS1.
-7. **Controles supervisados:** CNN 1D, CNN 1D + R-R y CNN 1D + R-R balanceada.
-8. **Costos:** parámetros, MACs por latido, tamaño en TensorFlow Lite (32 bits e INT8) y latencia.
+Grupo 6 · Aprendizaje de Máquina y Minería de Datos (CIB12) · Facultad de Ingeniería Eléctrica y Electrónica, Universidad Nacional de Ingeniería (Lima, Perú)
 
-## Resultados principales (DS2, 3 autoencoders × 5 semillas)
+Autores: Denilson Anderson Flores Samamé, Juan José Velásquez Montoya
 
-| Modelo | Exactitud (%) | Sensib. macro (%) | Precisión macro (%) | Parámetros |
-|---|---|---|---|---|
-| CNN 1D (pre-test) | 82,17 ± 3,64 | 45,45 ± 0,54 | 36,71 ± 2,68 | 195 140 |
-| CNN 1D + R-R | 89,83 ± 1,22 | 63,64 ± 2,01 | 51,78 ± 1,50 | 195 396 |
-| **Propuesta** | **90,71 ± 0,90** | 49,55 ± 1,18 | 44,40 ± 1,65 | **21 328** |
+[![Abrir en Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/denilsonfloress-spec/grupo6-arritmias-autoencoder/blob/main/notebooks/Semana9-11_Autoencoder_Arritmias_v7.ipynb)
 
-El codificador cuantizado a INT8 ocupa **37,3 kB** (la CNN, 203,0 kB) sin pérdida de desempeño. Los detalles completos están en `resumen_para_articulo.json` y en los archivos CSV.
+---
 
-## Contenido
-| Archivo | Descripción |
-|---|---|
-| `autoencoder_arritmias_v6.ipynb` | Cuaderno completo del experimento (Google Colab) |
-| `resumen_para_articulo.json` | Todas las métricas reportadas en el artículo |
-| `registro_observacion_*.csv` | Registro de observación de los datos (semana 9) |
-| `registro_cv_ae.csv`, `registro_cv_pca.csv` | Validación cruzada sobre DS1 |
-| `tabla_calibracion_cv.csv`, `tabla_k_vs_wRR_cv.csv` | Selección de la calibración, *k* y *w* |
-| `registro_wilcoxon.csv` | Pruebas de Wilcoxon por registro |
-| `fig*.png` | Figuras del artículo |
-| `requirements.txt` | Librerías necesarias |
+## Resumen
+
+Siguiendo el principio de la **IA verde**, que trata la eficiencia como criterio de evaluación al mismo nivel que la exactitud, este trabajo examina si un clasificador de arritmias puede caber en la memoria de un monitor portátil sin perder desempeño en pacientes nuevos.
+
+El modelo es **híbrido en dos fases**:
+
+| Fase | Qué hace | ¿Usa etiquetas? |
+|---|---|---|
+| **1 · Extracción geométrica** | Autoencoder convolucional (latente de 32 valores) + 4 rasgos de ritmo R-R + k-means | No |
+| **2 · Asignación semántica** | Calibración clínica: cada grupo recibe una clase AAMI (N, S, V, F) con las etiquetas de DS1; red de seguridad geométrica que envía a revisión los latidos lejanos a su centroide | Sí (solo DS1) |
+
+![Flujo metodológico](figuras/fig1_dos_fases.png)
+
+## Resultados principales (partición inter-paciente DS1/DS2 de MIT-BIH)
+
+| Indicador | CNN 1D (pre-test) | Propuesta |
+|---|---|---|
+| Parámetros para clasificar | 195 140 | **21 328** (−89 %) |
+| Tamaño TFLite INT8 | 203,0 kB | **37,3 kB** |
+| MACs por latido | 1 136 256 | **713 488** (−37 %) |
+| Exactitud en DS2 | 82,2 ± 3,6 % | **90,7 ± 0,9 %** |
+| Sensibilidad macro | 45,5 ± 0,5 % | 49,6 ± 1,2 % |
+| Precisión macro | 36,7 ± 2,7 % | 44,4 ± 1,7 % |
+
+Las hipótesis se contrastan como **no inferioridad** por paciente (margen δ = 5 puntos; IC 95 % bootstrap de la diferencia media, n = 22) y **costo** (≥ 80 % menos parámetros y < 64 kB en INT8). La CNN que también recibe los rasgos R-R sigue siendo más sensible, y los latidos de fusión (F) no se clasifican directamente: la red de seguridad los deriva a revisión.
+
+## Estructura del repositorio
+
+```
+notebooks/
+  Semana9-11_Autoencoder_Arritmias_v7.ipynb   cuaderno principal (Colab, GPU T4)
+  celda_v7_para_sesion_v6.py                  celda para añadir a una sesión v6 ya ejecutada
+  anteriores/                                 versiones previas (trazabilidad)
+articulo/
+  Articulo_Grupal6_v7_IA_verde.docx           manuscrito
+  Matriz_consistencia_G6_v7.docx              matriz de consistencia y de operacionalización
+  Matriz_levantamiento_observaciones_G6_v7.docx
+figuras/                                      figuras del artículo
+resultados/                                   contenido de salidas_v7.zip (CSV, JSON y figuras)
+```
 
 ## Cómo reproducir
-1. Abrir `autoencoder_arritmias_v6.ipynb` en [Google Colab](https://colab.research.google.com/).
-2. **Entorno de ejecución → Cambiar tipo de entorno → GPU T4**.
-3. **Entorno de ejecución → Ejecutar todo** (modo `final`, unos 70–100 min). El cuaderno descarga la base desde PhysioNet.
-4. Al final se imprime el bloque `RESUMEN` y se descarga `salidas_v6.zip`.
 
-Los resultados pueden variar ligeramente entre ejecuciones por el no determinismo de la GPU; por eso se reportan la media y la desviación de 15 corridas.
+1. Abre el cuaderno con el botón **Abrir en Colab**.
+2. *Entorno de ejecución → Cambiar tipo de entorno → GPU T4*.
+3. *Entorno de ejecución → Ejecutar todo*. En modo `final` tarda ≈ 100–140 min (incluye 3 autoencoders, validación cruzada, 3 CNN de referencia y 30 ensayos de Optuna).
+4. Al final se imprime el bloque **RESUMEN v7** y se descarga `salidas_v7.zip`, con todos los registros de observación, validación cruzada, Wilcoxon, no inferioridad, red de seguridad, Optuna y detector de frontera.
+
+Para una prueba rápida, cambia `MODO = "final"` por `MODO = "prueba"` en la sección 1.
+
+Semilla global: 42. **DS2 no interviene en ninguna decisión de diseño.**
 
 ## Datos
-MIT-BIH Arrhythmia Database: https://physionet.org/content/mitdb/1.0.0/
-Moody, G. B., & Mark, R. G. (2001). The impact of the MIT-BIH Arrhythmia Database. *IEEE Engineering in Medicine and Biology Magazine, 20*(3), 45–50.
 
-## Licencia
-Código bajo licencia MIT (ver `LICENSE`). Los datos de MIT-BIH conservan su propia licencia (Open Data Commons Attribution).
+MIT-BIH Arrhythmia Database (Moody y Mark, 2001), descargada automáticamente desde PhysioNet: <https://physionet.org/content/mitdb/1.0.0/>. Se usa la derivación MLII, la partición inter-paciente DS1/DS2 de de Chazal et al. (2004) y se excluyen los registros con marcapasos (102, 104, 107 y 217).
+
+## Dependencias
+
+Ver `requirements.txt` (wfdb, numpy, pandas, scipy, scikit-learn, tensorflow, matplotlib, psutil, optuna). En Colab solo se instalan `wfdb` y `optuna`; el resto ya viene incluido.
+
+## Agradecimientos
+
+Al Mg. Yury Oscar Tello Canchapoma, docente del curso, por el asesoramiento metodológico, la supervisión de la investigación y la revisión preliminar del manuscrito, y a la Dra. Consuelo Carmen Negrón Martínez, evaluadora del panel, por sus observaciones.

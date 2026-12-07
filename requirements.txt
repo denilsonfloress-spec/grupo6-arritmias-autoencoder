@@ -1,8 +1,9 @@
 wfdb
-tensorflow>=2.15
-scikit-learn
-scipy
 numpy
 pandas
+scipy
+scikit-learn
+tensorflow
 matplotlib
 psutil
+optuna

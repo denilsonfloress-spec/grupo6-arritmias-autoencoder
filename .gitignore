@@ -1,0 +1,7 @@
+# Datos y artefactos pesados
+mitdb/
+*.npz
+salidas_*.zip
+__pycache__/
+.ipynb_checkpoints/
+~$*.docx
