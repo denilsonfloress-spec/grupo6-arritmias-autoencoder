@@ -1,0 +1,4 @@
+percentil,N_marcados_%,revision_extra_%,N_en_grupo_N_marcados_%,S_en_grupo_N_marcados_%,V_en_grupo_N_marcados_%,F_en_grupo_N_marcados_%,F_cubiertos_%,precision_F_marcados_%
+90,22.85,20.95,25.07,19.41,58.63,10.0,10.82,0.37
+95,12.18,10.99,13.36,10.55,9.32,3.42,4.38,0.24
+99,3.91,3.53,4.29,3.8,2.19,1.32,2.32,0.29
