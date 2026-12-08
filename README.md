@@ -30,11 +30,20 @@ El modelo es **híbrido en dos fases**:
 | Parámetros para clasificar | 195 140 | **21 328** (−89 %) |
 | Tamaño TFLite INT8 | 203,0 kB | **37,3 kB** |
 | MACs por latido | 1 136 256 | **713 488** (−37 %) |
-| Exactitud en DS2 | 82,2 ± 3,6 % | **90,7 ± 0,9 %** |
-| Sensibilidad macro | 45,5 ± 0,5 % | 49,6 ± 1,2 % |
-| Precisión macro | 36,7 ± 2,7 % | 44,4 ± 1,7 % |
+| Exactitud en DS2 | 84,7 ± 1,1 % | **90,5 ± 1,2 %** |
+| Sensibilidad macro | 46,6 ± 1,4 % | 50,1 ± 1,0 % |
+| Precisión macro | 38,4 ± 2,2 % | 45,2 ± 1,2 % |
 
-Las hipótesis se contrastan como **no inferioridad** por paciente (margen δ = 5 puntos; IC 95 % bootstrap de la diferencia media, n = 22) y **costo** (≥ 80 % menos parámetros y < 64 kB en INT8). La CNN que también recibe los rasgos R-R sigue siendo más sensible, y los latidos de fusión (F) no se clasifican directamente: la red de seguridad los deriva a revisión.
+Las hipótesis se contrastan como **no inferioridad** por paciente (margen δ = 5 puntos; IC 95 % bootstrap de la diferencia media, n = 22) y **costo** (≥ 80 % menos parámetros y < 64 kB en INT8):
+
+| Hipótesis | Diferencia (puntos) | IC 95 % | Decisión |
+|---|---|---|---|
+| H1 · Exactitud | +6,8 | [−1,6; 17,4] | Aceptada |
+| H2 · Sensibilidad macro | +7,7 | [−0,7; 16,0] | Aceptada |
+| H3 · Precisión macro | −2,2 | [−11,7; 7,8] | No aceptada |
+| H4 · Costo | −89 % parámetros; 37,3 kB | — | Aceptada |
+
+La red de seguridad geométrica envía a revisión el 63 % de los latidos supraventriculares mal clasificados, pero no recupera los de fusión (F), que quedan cerca de los centroides normales. La CNN que también recibe los rasgos R-R sigue siendo más sensible.
 
 ## Estructura del repositorio
 
@@ -48,15 +57,16 @@ articulo/
   Matriz_consistencia_G6_v7.docx              matriz de consistencia y de operacionalización
   Matriz_levantamiento_observaciones_G6_v7.docx
 figuras/                                      figuras del artículo
-resultados/                                   contenido de salidas_v7.zip (CSV, JSON y figuras)
+resultados/v7/                                corrida final (Kaggle, GPU T4): CSV, JSON y figuras
+resultados/v6/                                corrida anterior (Colab)
 ```
 
 ## Cómo reproducir
 
 1. Abre el cuaderno con el botón **Abrir en Colab**.
 2. *Entorno de ejecución → Cambiar tipo de entorno → GPU T4*.
-3. *Entorno de ejecución → Ejecutar todo*. En modo `final` tarda ≈ 100–140 min (incluye 3 autoencoders, validación cruzada, 3 CNN de referencia y 30 ensayos de Optuna).
-4. Al final se imprime el bloque **RESUMEN v7** y se descarga `salidas_v7.zip`, con todos los registros de observación, validación cruzada, Wilcoxon, no inferioridad, red de seguridad, Optuna y detector de frontera.
+3. *Entorno de ejecución → Ejecutar todo*. En modo `final` tarda ≈ 105 min en una GPU T4 (también corre en Kaggle con *GPU T4* e *Internet* activados) (incluye 3 autoencoders, validación cruzada, 3 CNN de referencia y 30 ensayos de Optuna).
+4. Al final se imprime el bloque **RESUMEN v7** y se genera `salidas_v7.zip`, con todos los registros de observación, validación cruzada, Wilcoxon, no inferioridad, red de seguridad, Optuna y detector de frontera.
 
 Para una prueba rápida, cambia `MODO = "final"` por `MODO = "prueba"` en la sección 1.
 
